@@ -1,0 +1,21 @@
+.theme-picker { display: flex; flex-direction: column; gap: 6px; }
+.theme-opt {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; padding: 9px 10px; border-radius: 11px;
+  border: 1px solid var(--border); background: rgba(255,255,255,.02);
+  text-align: left; color: var(--text2);
+}
+.theme-opt:hover { border-color: var(--border2); color: var(--text); }
+.theme-opt.active { border-color: var(--border3); color: var(--text); background: rgba(255,255,255,.05); }
+
+.theme-swatch {
+  width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,.16);
+  display: flex; align-items: flex-end; justify-content: flex-end; padding: 5px;
+}
+.theme-swatch span { width: 12px; height: 12px; border-radius: 50%; }
+
+.theme-opt-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.theme-opt-label { font-size: 13.5px; font-weight: 600; }
+.theme-opt-sub { font-size: 11.5px; color: var(--text3); }
+.theme-opt-check { color: var(--text); flex-shrink: 0; }

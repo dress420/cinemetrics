@@ -1,5 +1,5 @@
 .qs-overlay {
-  position: fixed; inset: 0; background: rgba(3,5,8,.8);
+  position: fixed; inset: 0; background: rgba(var(--shade-rgb),.8);
   backdrop-filter: blur(8px); z-index: 1000;
   display: flex; align-items: flex-start; justify-content: center;
   padding: 15vh 20px 20px;

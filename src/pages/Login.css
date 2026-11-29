@@ -8,7 +8,7 @@
 .login-glow {
   position: absolute; width: 640px; height: 640px; border-radius: 50%;
   top: -320px; left: 50%; transform: translateX(-50%);
-  background: radial-gradient(circle, rgba(77,159,214,.16) 0%, transparent 65%);
+  background: radial-gradient(circle, rgba(var(--accent-rgb),.16) 0%, transparent 65%);
   pointer-events: none;
 }
 .login-card {
@@ -30,7 +30,7 @@
 
 .login-error, .login-notice { font-size: 13px; line-height: 1.5; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px; }
 .login-error { color: #f08a8a; background: rgba(224,85,85,.08); border: 1px solid rgba(224,85,85,.25); }
-.login-notice { color: var(--accent2); background: var(--accent-dim); border: 1px solid rgba(77,159,214,.25); }
+.login-notice { color: var(--accent2); background: var(--accent-dim); border: 1px solid rgba(var(--accent-rgb),.25); }
 
 .login-links { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
 .login-links button { font-size: 13px; color: var(--text3); padding: 4px 0; border-radius: 4px; }

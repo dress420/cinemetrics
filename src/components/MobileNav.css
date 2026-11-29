@@ -4,7 +4,7 @@
   left: 0; right: 0; bottom: 0;
   height: calc(var(--mob-nav-h) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: rgba(12, 15, 20, .96);
+  background: rgba(var(--bg2-rgb), .96);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   border-top: 1px solid var(--border);
@@ -43,7 +43,7 @@
 /* ===== "Mehr"-Sheet ===== */
 .mob-more-overlay {
   position: fixed; inset: 0;
-  background: rgba(3,5,8,.7);
+  background: rgba(var(--shade-rgb),.7);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   z-index: 850;
@@ -107,13 +107,13 @@
   min-height: 52px;
 }
 .mob-more-item:active { background: rgba(255,255,255,.06); }
-.mob-more-item.active { color: var(--accent); border-color: rgba(77,159,214,.3); background: var(--accent-dim); }
+.mob-more-item.active { color: var(--accent); border-color: rgba(var(--accent-rgb),.3); background: var(--accent-dim); }
 .mob-more-icon {
   width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
   background: rgba(255,255,255,.04);
 }
-.mob-more-item.active .mob-more-icon { background: rgba(77,159,214,.14); }
+.mob-more-item.active .mob-more-icon { background: rgba(var(--accent-rgb),.14); }
 .mob-more-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mob-more-badge {
   font-size: 10.5px; font-family: var(--mono); color: var(--accent);
@@ -140,6 +140,6 @@
   margin-top: 10px; width: 100%;
   display: flex; align-items: center; justify-content: center; gap: 8px;
   padding: 13px; border-radius: 14px;
-  background: var(--accent-dim); border: 1px solid rgba(77,159,214,.3);
+  background: var(--accent-dim); border: 1px solid rgba(var(--accent-rgb),.3);
   color: var(--accent2); font-size: 13px; font-weight: 500;
 }

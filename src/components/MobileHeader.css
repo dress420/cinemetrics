@@ -6,7 +6,7 @@
   justify-content: space-between;
   padding: 10px 16px;
   padding-top: calc(10px + env(safe-area-inset-top, 0px));
-  background: rgba(8, 10, 13, .94);
+  background: rgba(var(--bg-rgb), .94);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--border);
