@@ -4,8 +4,8 @@
   "description": "Every rating in one place — TMDB, IMDb, Rotten Tomatoes, Metacritic and Letterboxd.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080a0d",
-  "theme_color": "#080a0d",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "categories": [
     "entertainment",
     "lifestyle"

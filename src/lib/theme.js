@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react'
 
-// Verfügbare Designs — „ice“ ist der Standard (kein data-theme-Attribut)
+// Verfügbare Designs — „mono“ ist der Standard. Technisch ist „ice“ das Basis-CSS (ohne data-theme-Attribut).
 export const THEMES = [
-  { id: 'ice',  label: 'Ice',  sub: 'Dark · ice blue',     bg: '#080a0d', accent: '#4d9fd6' },
   { id: 'mono', label: 'Mono', sub: 'OLED black · white',  bg: '#000000', accent: '#ffffff' },
+  { id: 'ice',  label: 'Ice',  sub: 'Dark · ice blue',     bg: '#080a0d', accent: '#4d9fd6' },
 ]
+const DEFAULT = 'mono'
 
 const KEY = 'cinemetrics-theme'
 const EVENT = 'cinemetrics-theme'
-const byId = (id) => THEMES.find(t => t.id === id) || THEMES[0]
+const byId = (id) => THEMES.find(t => t.id === id) || THEMES.find(t => t.id === DEFAULT)
 
-export const getTheme = () => { try { return byId(localStorage.getItem(KEY)).id } catch { return 'ice' } }
+export const getTheme = () => { try { return byId(localStorage.getItem(KEY)).id } catch { return DEFAULT } }
 
 export function applyTheme(id) {
   const t = byId(id)

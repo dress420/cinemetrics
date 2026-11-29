@@ -8,7 +8,7 @@
 
     <!-- PWA -->
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#080a0d" />
+    <meta name="theme-color" content="#000000" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -19,15 +19,13 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <style>html, body { background: #080a0d; } html[data-theme="mono"], html[data-theme="mono"] body { background: #000; }</style>
+    <style>html, body { background: #000; } html:not([data-theme="mono"]), html:not([data-theme="mono"]) body { background: #080a0d; }</style>
     <script>
-      // Gespeichertes Theme vor dem ersten Rendern setzen (kein Aufblitzen)
-      try {
-        if (localStorage.getItem('cinemetrics-theme') === 'mono') {
-          document.documentElement.setAttribute('data-theme', 'mono')
-          var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', '#000000')
-        }
-      } catch (e) {}
+      // Theme vor dem ersten Rendern setzen (kein Aufblitzen). Standard ist „Mono“, nur wer „Ice“ gewählt hat, bekommt Ice.
+      var cmTheme = 'mono'
+      try { if (localStorage.getItem('cinemetrics-theme') === 'ice') cmTheme = 'ice' } catch (e) {}
+      if (cmTheme === 'mono') document.documentElement.setAttribute('data-theme', 'mono')
+      else { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', '#080a0d') }
     </script>
   </head>
   <body>
