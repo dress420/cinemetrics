@@ -331,7 +331,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .mobile-mode .fr-search { max-width: 100%; }
 
 /* ═══════════════════════════════════════════════════════════════
-   Theme „Mono“ — OLED-Schwarz, Weiß als Akzent, eine klare Schrift.
+   Theme „Mono“ (Standard) — OLED-Schwarz, Weiß als Akzent, eine klare Schrift.
+   Wird per data-theme="mono" gesetzt; ohne Attribut gilt „Ice“ (oben).
    Umschalten über die Leiste (Desktop) bzw. „More“ (Handy).
    ═══════════════════════════════════════════════════════════════ */
 :root[data-theme="mono"] {
