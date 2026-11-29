@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cinemetrics-v3';
+const CACHE_NAME = 'cinemetrics-v4'; // v4: Mono-Icons — alter Cache wird verworfen
 const OFFLINE_URL = '/offline.html';
 
 // Cache the shell on install
