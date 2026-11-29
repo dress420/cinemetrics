@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { House, Library, Bookmark, Search, Ellipsis, X, Monitor, LogOut } from 'lucide-react'
+import { House, Library, Bookmark, Search, Ellipsis, X, Monitor, LogOut, LogIn } from 'lucide-react'
 import { NAV_GROUPS } from '../lib/nav'
 import Logo from './Logo'
 import './MobileNav.css'
@@ -12,7 +12,7 @@ const TABS = [
 ]
 const TAB_PATHS = new Set(TABS.map(t => t.to))
 
-export default function MobileNav({ filmCount, onToggleMode, onSearch, userEmail, onSignOut }) {
+export default function MobileNav({ filmCount, onToggleMode, onSearch, userEmail, onSignOut, onSignIn }) {
   const [showMore, setShowMore] = useState(false)
   const location = useLocation()
 
@@ -60,11 +60,18 @@ export default function MobileNav({ filmCount, onToggleMode, onSearch, userEmail
                 <Monitor size={16} strokeWidth={1.75} />
                 Switch to desktop view
               </button>
-              <button className="mob-more-signout" onClick={() => { setShowMore(false); onSignOut?.() }}>
-                <LogOut size={16} strokeWidth={1.75} />
-                <span>Sign out</span>
-                {userEmail && <span className="mob-more-signout-email">{userEmail}</span>}
-              </button>
+              {userEmail ? (
+                <button className="mob-more-signout" onClick={() => { setShowMore(false); onSignOut?.() }}>
+                  <LogOut size={16} strokeWidth={1.75} />
+                  <span>Sign out</span>
+                  <span className="mob-more-signout-email">{userEmail}</span>
+                </button>
+              ) : (
+                <button className="mob-more-signin" onClick={() => { setShowMore(false); onSignIn?.() }}>
+                  <LogIn size={16} strokeWidth={1.75} />
+                  <span>Sign in to save your library</span>
+                </button>
+              )}
             </div>
           </div>
         </div>

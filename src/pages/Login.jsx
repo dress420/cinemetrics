@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import Logo from '../components/Logo'
 import './Login.css'
@@ -23,7 +24,9 @@ function friendly(err) {
   return m || 'Something went wrong. Try again.'
 }
 
-export default function Login({ recovery = false, onRecovered }) {
+// embedded: als Karte in einer Seite oder einem Fenster statt als ganze Seite
+// heading: eigene Überschrift fürs Einloggen (z. B. „Sign in to use My Library“)
+export default function Login({ recovery = false, onRecovered, embedded = false, heading, onClose }) {
   const [mode, setMode] = useState(recovery ? 'reset' : 'signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -66,14 +69,17 @@ export default function Login({ recovery = false, onRecovered }) {
     setBusy(false)
   }
 
-  const copy = COPY[mode]
+  const copy = mode === 'signin' && heading
+    ? { ...COPY.signin, title: heading, sub: 'Your library, watchlist and stats are saved to your free account.' }
+    : COPY[mode]
   const showEmail = mode !== 'reset'
   const showPassword = mode !== 'forgot'
 
   return (
-    <div className="login">
-      <div className="login-glow" aria-hidden="true" />
+    <div className={`login${embedded ? ' login-embedded' : ''}`}>
+      {!embedded && <div className="login-glow" aria-hidden="true" />}
       <form className="login-card" onSubmit={submit}>
+        {onClose && <button type="button" className="login-close" onClick={onClose} aria-label="Close"><X size={16} /></button>}
         <div className="login-logo"><Logo size={30} /></div>
         <h1 className="login-title">{copy.title}</h1>
         <p className="login-sub">{copy.sub}</p>
@@ -83,7 +89,7 @@ export default function Login({ recovery = false, onRecovered }) {
         {showEmail && (
           <label className="login-field">
             <span>EMAIL</span>
-            <input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required autoFocus placeholder="you@example.com" />
+            <input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required autoFocus={!embedded || !!onClose} placeholder="you@example.com" />
           </label>
         )}
         {showPassword && (

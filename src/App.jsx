@@ -20,17 +20,9 @@ import ActorHeatmap from './pages/ActorHeatmap'
 import ImportExport from './pages/ImportExport'
 import ComingSoon from './pages/ComingSoon'
 import Login from './pages/Login'
-import { LogoMark } from './components/Logo'
+import AuthGate from './components/AuthGate'
 import { useSession } from './hooks/useSession'
 import { supabase } from './lib/supabase'
-
-// Login-Schranke: ohne Session gibt es nur die Anmeldeseite
-export default function App() {
-  const { session, recovery, endRecovery } = useSession()
-  if (session === undefined) return <div className="auth-splash"><LogoMark size={44} /></div>
-  if (!session || recovery) return <Login recovery={recovery} onRecovered={endRecovery} />
-  return <AppShell session={session} />
-}
 
 function getInitialMode() {
   try {
@@ -42,7 +34,11 @@ function getInitialMode() {
   return (w <= 640 || (isTouch && w <= 900)) ? 'mobile' : 'desktop'
 }
 
-function AppShell({ session }) {
+export default function App() {
+  // Login ist optional: alles zum Entdecken geht ohne, nur die eigene Library braucht einen Account
+  const { session, recovery, endRecovery } = useSession()
+  const [loginPrompt, setLoginPrompt]   = useState(null) // Überschrift fürs Login-Fenster, null = zu
+  const pendingAction = useRef(null)                     // läuft nach erfolgreichem Login weiter
   const [viewMode, setViewMode]         = useState(getInitialMode)
   const [showAdd, setShowAdd]           = useState(false)
   const [addPreselect, setAddPreselect] = useState(null)
@@ -56,7 +52,16 @@ function AppShell({ session }) {
 
   const isMobile = viewMode === 'mobile'
 
-  useEffect(() => { loadCount() }, [refreshKey])
+  useEffect(() => { loadCount() }, [refreshKey, session?.user?.id])
+
+  // Nach dem Einloggen: Fenster schließen und die angefangene Aktion fortsetzen (z. B. Film hinzufügen)
+  useEffect(() => {
+    if (!session) return
+    setLoginPrompt(null)
+    const run = pendingAction.current
+    pendingAction.current = null
+    run?.()
+  }, [session?.user?.id])
 
   // App-Shortcut "/?search=1" öffnet direkt die Suche
   useEffect(() => {
@@ -89,6 +94,7 @@ function AppShell({ session }) {
   }, [])
 
   const loadCount = async () => {
+    if (!session) { setFilmCount(0); return }
     const { count } = await supabase.from('films').select('*', { count: 'exact', head: true })
     setFilmCount(count || 0)
   }
@@ -102,11 +108,26 @@ function AppShell({ session }) {
   const userEmail = session?.user?.email || ''
   const signOut = () => supabase.auth.signOut()
 
+  // Aktion nur mit Login ausführen — sonst erst das Login-Fenster zeigen
+  const requireLogin = (heading, action) => {
+    if (session) { action?.(); return }
+    pendingAction.current = action || null
+    setLoginPrompt(heading)
+  }
+  const signIn = () => requireLogin('Sign in to CineMetrics')
+  const closeLogin = () => { pendingAction.current = null; setLoginPrompt(null) }
+
   const handleAdded = () => setRefreshKey(k => k + 1)
-  const openAdd = (preselect) => { setAddPreselect(preselect || null); setShowAdd(true) }
+  const openAdd = (preselect) => requireLogin('Sign in to add films', () => { setAddPreselect(preselect || null); setShowAdd(true) })
   const openSearch = () => setShowSearch(true)
   const handleFilmClick = (film) => setDetailFilm(film)
   const handleAddFromDetail = (film) => { setDetailFilm(null); openAdd(film) }
+
+  // Bereiche mit deinen eigenen Daten → ohne Login erscheint dort das Anmeldefeld
+  const gate = (title, el) => <AuthGate session={session} title={title}>{el}</AuthGate>
+
+  // Über den „Passwort vergessen“-Link gekommen → neues Passwort setzen
+  if (recovery) return <Login recovery onRecovered={endRecovery} />
 
   return (
     <div className={`app ${isMobile ? 'mobile-mode' : 'desktop-mode'}`}>
@@ -118,6 +139,7 @@ function AppShell({ session }) {
           onToggleMode={toggleMode}
           userEmail={userEmail}
           onSignOut={signOut}
+          onSignIn={signIn}
         />
       )}
       {isMobile && <MobileHeader onSearch={openSearch} onAdd={() => openAdd()} />}
@@ -125,17 +147,17 @@ function AppShell({ session }) {
       <main className="app-main" ref={mainRef}>
         <Routes>
           <Route path="/"                element={<Dashboard key={refreshKey} onAddFilm={() => openAdd()} onSearch={openSearch} onFilmClick={handleFilmClick} isMobile={isMobile} />} />
-          <Route path="/library"         element={<Library   key={refreshKey} onAddFilm={() => openAdd()} refreshKey={refreshKey} />} />
-          <Route path="/watchlist"       element={<Watchlist key={refreshKey} onAddFilm={() => openAdd()} />} />
-          <Route path="/watching"        element={<Watching  key={refreshKey} onAddFilm={() => openAdd()} />} />
-          <Route path="/recommendations" element={<Recommendations />} />
-          <Route path="/gems"            element={<HiddenGems />} />
+          <Route path="/library"         element={gate('My Library', <Library   key={refreshKey} onAddFilm={() => openAdd()} refreshKey={refreshKey} />)} />
+          <Route path="/watchlist"       element={gate('your Watchlist', <Watchlist key={refreshKey} onAddFilm={() => openAdd()} />)} />
+          <Route path="/watching"        element={gate('Watching', <Watching  key={refreshKey} onAddFilm={() => openAdd()} />)} />
+          <Route path="/recommendations" element={gate('For You', <Recommendations />)} />
+          <Route path="/gems"            element={gate('Hidden Gems', <HiddenGems />)} />
           <Route path="/nl-search"       element={<NLSearch />} />
-          <Route path="/stats"           element={<Stats />} />
-          <Route path="/heatmap"         element={<ActorHeatmap />} />
-          <Route path="/franchise"       element={<Franchise />} />
+          <Route path="/stats"           element={gate('Stats & Wrapped', <Stats />)} />
+          <Route path="/heatmap"         element={gate('Actor Heatmap', <ActorHeatmap />)} />
+          <Route path="/franchise"       element={<Franchise canEdit={!!session} onRequireLogin={requireLogin} />} />
           <Route path="/streaming"       element={<Streaming />} />
-          <Route path="/import"          element={<ImportExport />} />
+          <Route path="/import"          element={gate('Import / Export', <ImportExport />)} />
           {/* entfernte Seiten → Startseite (z. B. alte Lesezeichen) */}
           {['/vibes', '/tonights-pick', '/time-budget', '/dna', '/watchparty', '/mood', '/rabbit-hole', '/two-player'].map(p => (
             <Route key={p} path={p} element={<Navigate to="/" replace />} />
@@ -144,7 +166,7 @@ function AppShell({ session }) {
         </Routes>
       </main>
 
-      {isMobile && <MobileNav filmCount={filmCount} onToggleMode={toggleMode} onSearch={openSearch} userEmail={userEmail} onSignOut={signOut} />}
+      {isMobile && <MobileNav filmCount={filmCount} onToggleMode={toggleMode} onSearch={openSearch} userEmail={userEmail} onSignOut={signOut} onSignIn={signIn} />}
 
       {showSearch && (
         <QuickSearch onClose={() => setShowSearch(false)} onSelect={(film) => { setShowSearch(false); handleFilmClick(film) }} />
@@ -152,8 +174,13 @@ function AppShell({ session }) {
       {detailFilm && (
         <FilmDetailPanel film={detailFilm} onClose={() => setDetailFilm(null)} onAdd={handleAddFromDetail} onOpenFilm={setDetailFilm} />
       )}
-      {showAdd && (
+      {showAdd && session && (
         <AddFilmModal onClose={() => { setShowAdd(false); setAddPreselect(null) }} onAdded={handleAdded} preselect={addPreselect} />
+      )}
+      {loginPrompt && !session && (
+        <div className="overlay" onClick={e => e.target === e.currentTarget && closeLogin()}>
+          <div className="login-modal"><Login embedded heading={loginPrompt} onClose={closeLogin} /></div>
+        </div>
       )}
     </div>
   )

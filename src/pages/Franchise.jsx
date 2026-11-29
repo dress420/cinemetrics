@@ -6,7 +6,8 @@ import './Franchise.css'
 
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY
 
-export default function Franchise() {
+// canEdit: eingeloggt → Fortschritt aus deiner Library + Filme zur Watchlist hinzufügen
+export default function Franchise({ canEdit = false, onRequireLogin }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [collection, setCollection] = useState(null)
@@ -15,10 +16,11 @@ export default function Franchise() {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
+    if (!canEdit) { setMyStatus({}); return }
     supabase.from('films').select('tmdb_id, status, media_type').then(({ data }) => {
       setMyStatus(Object.fromEntries((data || []).filter(f => f.media_type !== 'tv').map(f => [f.tmdb_id, f.status])))
     })
-  }, [])
+  }, [canEdit])
 
   const search = async (e) => {
     const q = e.target.value
@@ -129,7 +131,7 @@ export default function Franchise() {
                   {/* Schon in der Library (Watchlist, Watching, Dropped) → Status zeigen statt überschreiben */}
                   {!filmSeen && status && <div className="fr-status mono">{status}</div>}
                   {!status && (
-                    <button className="fr-add-btn" onClick={() => addToWatchlist(p)} title="Add to watchlist" aria-label="Add to watchlist"><Plus size={16} /></button>
+                    <button className="fr-add-btn" onClick={() => canEdit ? addToWatchlist(p) : onRequireLogin?.('Sign in to save films')} title="Add to watchlist" aria-label="Add to watchlist"><Plus size={16} /></button>
                   )}
                 </div>
               )

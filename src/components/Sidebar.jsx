@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
-import { Search, Plus, Smartphone, LogOut } from 'lucide-react'
+import { Search, Plus, Smartphone, LogOut, LogIn } from 'lucide-react'
 import { NAV_GROUPS } from '../lib/nav'
 import { LogoMark } from './Logo'
 import './Sidebar.css'
 
 // Schmale Icon-Leiste (Ember-Layout). Labels erscheinen als Tooltip beim Hovern.
-export default function Sidebar({ filmCount, onSearch, onAdd, onToggleMode, userEmail, onSignOut }) {
+export default function Sidebar({ filmCount, onSearch, onAdd, onToggleMode, userEmail, onSignOut, onSignIn }) {
   const [tip, setTip] = useState(null)
   const [menu, setMenu] = useState(null) // Position des Account-Menüs (fixed, damit die Leiste es nicht abschneidet)
 
@@ -78,9 +78,15 @@ export default function Sidebar({ filmCount, onSearch, onAdd, onToggleMode, user
         <button className="rail-item" onClick={onToggleMode} {...tipProps('Mobile view')}>
           <Smartphone size={18} strokeWidth={1.75} />
         </button>
+        {!userEmail ? (
+          <button className="rail-item rail-signin" onClick={onSignIn} {...tipProps('Sign in')}>
+            <LogIn size={18} strokeWidth={1.75} />
+          </button>
+        ) : (
         <button className="rail-avatar" onClick={toggleMenu} aria-expanded={!!menu} {...(menu ? { 'aria-label': 'Account' } : tipProps(userEmail || 'Account'))}>
-          {(userEmail || '?').charAt(0).toUpperCase()}
+          {userEmail.charAt(0).toUpperCase()}
         </button>
+        )}
       </div>
 
       {menu && (

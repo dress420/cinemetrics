@@ -136,3 +136,10 @@
 }
 .mob-more-signout-email { color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .mob-more-signout-email::before { content: '· '; }
+.mob-more-signin {
+  margin-top: 10px; width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px; border-radius: 14px;
+  background: var(--accent-dim); border: 1px solid rgba(77,159,214,.3);
+  color: var(--accent2); font-size: 13px; font-weight: 500;
+}
