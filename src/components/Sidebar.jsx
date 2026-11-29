@@ -1,13 +1,30 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
-import { Search, Plus, Smartphone } from 'lucide-react'
+import { Search, Plus, Smartphone, LogOut } from 'lucide-react'
 import { NAV_GROUPS } from '../lib/nav'
 import { LogoMark } from './Logo'
 import './Sidebar.css'
 
 // Schmale Icon-Leiste (Ember-Layout). Labels erscheinen als Tooltip beim Hovern.
-export default function Sidebar({ filmCount, onSearch, onAdd, onToggleMode }) {
+export default function Sidebar({ filmCount, onSearch, onAdd, onToggleMode, userEmail, onSignOut }) {
   const [tip, setTip] = useState(null)
+  const [menu, setMenu] = useState(null) // Position des Account-Menüs (fixed, damit die Leiste es nicht abschneidet)
+
+  // Account-Menü bei Klick daneben oder Escape schließen
+  useEffect(() => {
+    if (!menu) return
+    const close = (e) => { if (e.type === 'keydown' ? e.key === 'Escape' : !e.target.closest('.rail-menu, .rail-avatar')) setMenu(null) }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', close)
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', close) }
+  }, [menu])
+
+  const toggleMenu = (e) => {
+    if (menu) { setMenu(null); return }
+    const r = e.currentTarget.getBoundingClientRect()
+    setTip(null)
+    setMenu({ left: r.right + 12, bottom: window.innerHeight - r.bottom })
+  }
 
   const showTip = (label) => (e) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -61,8 +78,20 @@ export default function Sidebar({ filmCount, onSearch, onAdd, onToggleMode }) {
         <button className="rail-item" onClick={onToggleMode} {...tipProps('Mobile view')}>
           <Smartphone size={18} strokeWidth={1.75} />
         </button>
-        <div className="rail-avatar" {...tipProps('dress420')} tabIndex={0}>D</div>
+        <button className="rail-avatar" onClick={toggleMenu} aria-expanded={!!menu} {...(menu ? { 'aria-label': 'Account' } : tipProps(userEmail || 'Account'))}>
+          {(userEmail || '?').charAt(0).toUpperCase()}
+        </button>
       </div>
+
+      {menu && (
+        <div className="rail-menu" style={{ left: menu.left, bottom: menu.bottom }} role="menu">
+          <div className="rail-menu-label">Signed in as</div>
+          <div className="rail-menu-email">{userEmail}</div>
+          <button className="rail-menu-item" role="menuitem" onClick={() => { setMenu(null); onSignOut?.() }}>
+            <LogOut size={15} strokeWidth={1.9} /> Sign out
+          </button>
+        </div>
+      )}
 
       {tip && (
         <div className="rail-tip" style={{ top: tip.top }} role="tooltip">

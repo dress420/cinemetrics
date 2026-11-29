@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { X, Plus, Check, Trash2 } from 'lucide-react'
 import { searchMulti, getMovie, getTVShow, IMG_THUMB } from '../lib/tmdb'
-import { supabase } from '../lib/supabase'
+import { supabase, FILM_CONFLICT } from '../lib/supabase'
 import './AddFilmModal.css'
 
 const STATUSES = [
@@ -109,7 +109,7 @@ export default function AddFilmModal({ onClose, onAdded, preselect }) {
       watched_date:  status === 'seen'
         ? (existing?.status === 'seen' && existing.watched_date ? existing.watched_date : new Date().toISOString())
         : null,
-    }, { onConflict: 'tmdb_id' })
+    }, { onConflict: FILM_CONFLICT })
     setSaving(false)
     if (err) { setError(err.message); return }
     onAdded && onAdded()
@@ -119,7 +119,7 @@ export default function AddFilmModal({ onClose, onAdded, preselect }) {
   const handleRemove = async () => {
     if (!confirmRemove) { setConfirmRemove(true); return }
     setSaving(true); setError('')
-    const { error: err } = await supabase.from('films').delete().eq('tmdb_id', selected.tmdb_id)
+    const { error: err } = await supabase.from('films').delete().eq('tmdb_id', selected.tmdb_id).eq('media_type', selected.media_type || 'movie')
     setSaving(false)
     if (err) { setError(err.message); return }
     onAdded && onAdded()

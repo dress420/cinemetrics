@@ -119,3 +119,24 @@
   animation: tipIn .12s ease-out;
 }
 @keyframes tipIn { from { opacity: 0; transform: translate(-4px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
+
+/* Account-Menü (Avatar unten in der Leiste) */
+button.rail-avatar { cursor: pointer; padding: 0; }
+button.rail-avatar:hover, button.rail-avatar[aria-expanded="true"] { border-color: var(--accent); color: var(--text); }
+.rail-menu {
+  position: fixed; z-index: 300; min-width: 220px; max-width: 300px;
+  padding: 12px; border-radius: 14px;
+  background: var(--bg3); border: 1px solid var(--border2);
+  box-shadow: 0 16px 40px rgba(0,0,0,.5);
+  animation: railMenuIn .14s ease-out;
+}
+@keyframes railMenuIn { from { opacity: 0; transform: translateX(-4px); } }
+.rail-menu-label { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--text4); }
+.rail-menu-email { margin-top: 3px; font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rail-menu-item {
+  width: 100%; margin-top: 10px; height: 36px; padding: 0 10px;
+  display: flex; align-items: center; gap: 8px;
+  border-radius: 9px; font-size: 13px; color: var(--text2);
+  border: 1px solid var(--border);
+}
+.rail-menu-item:hover { color: var(--red); border-color: rgba(224,85,85,.3); background: rgba(224,85,85,.06); }

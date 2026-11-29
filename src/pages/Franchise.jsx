@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Check, Star, Plus, Layers } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { supabase, FILM_CONFLICT } from '../lib/supabase'
 import { IMG_THUMB } from '../lib/tmdb'
 import './Franchise.css'
 
@@ -64,7 +64,7 @@ export default function Franchise() {
       vote_average: film.vote_average,
       media_type: 'movie',
       status: 'watchlist',
-    }, { onConflict: 'tmdb_id' })
+    }, { onConflict: FILM_CONFLICT })
     if (!error) setMyStatus(prev => ({ ...prev, [film.id]: 'watchlist' }))
   }
 

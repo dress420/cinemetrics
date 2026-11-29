@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { FileJson, FileSpreadsheet, Upload, FolderOpen } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { supabase, FILM_CONFLICT } from '../lib/supabase'
 import { genreNames } from '../lib/genres'
 import './ImportExport.css'
 
@@ -99,7 +99,7 @@ export default function ImportExport() {
           status: 'seen',
           user_rating: entry.rating ? parseFloat(entry.rating) * 2 : null, // Letterboxd uses 0-5 scale
           watched_date: entry.date || null,
-        }, { onConflict: 'tmdb_id' })
+        }, { onConflict: FILM_CONFLICT })
 
         if (error) failed++
         else added++
@@ -129,7 +129,9 @@ export default function ImportExport() {
 
       for (let i = 0; i < films.length; i++) {
         setProgress({ current: i + 1, total: films.length, status: films[i].title || '' })
-        const { error } = await supabase.from('films').upsert(films[i], { onConflict: 'tmdb_id' })
+        // id/user_id aus dem Backup weglassen — der Eintrag gehört dem eingeloggten Account
+        const { id: _id, user_id: _uid, ...row } = films[i]
+        const { error } = await supabase.from('films').upsert({ ...row, media_type: row.media_type || 'movie' }, { onConflict: FILM_CONFLICT })
         if (error) failed++
         else added++
       }

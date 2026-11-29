@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { House, Library, Bookmark, Search, Ellipsis, X, Monitor } from 'lucide-react'
+import { House, Library, Bookmark, Search, Ellipsis, X, Monitor, LogOut } from 'lucide-react'
 import { NAV_GROUPS } from '../lib/nav'
 import Logo from './Logo'
 import './MobileNav.css'
@@ -12,7 +12,7 @@ const TABS = [
 ]
 const TAB_PATHS = new Set(TABS.map(t => t.to))
 
-export default function MobileNav({ filmCount, onToggleMode, onSearch }) {
+export default function MobileNav({ filmCount, onToggleMode, onSearch, userEmail, onSignOut }) {
   const [showMore, setShowMore] = useState(false)
   const location = useLocation()
 
@@ -59,6 +59,11 @@ export default function MobileNav({ filmCount, onToggleMode, onSearch }) {
               <button className="mob-more-mode" onClick={onToggleMode}>
                 <Monitor size={16} strokeWidth={1.75} />
                 Switch to desktop view
+              </button>
+              <button className="mob-more-signout" onClick={() => { setShowMore(false); onSignOut?.() }}>
+                <LogOut size={16} strokeWidth={1.75} />
+                <span>Sign out</span>
+                {userEmail && <span className="mob-more-signout-email">{userEmail}</span>}
               </button>
             </div>
           </div>

@@ -31,7 +31,7 @@ export default function FilmDetailPanel({ film, onClose, onAdd, onOpenFilm }) {
       try {
         const [d, lib] = await Promise.all([
           type === 'tv' ? getTVShow(id) : getMovie(id),
-          supabase.from('films').select('id, status, user_rating, first_reaction, format_tag, watched_date').eq('tmdb_id', id).maybeSingle(),
+          supabase.from('films').select('id, status, user_rating, first_reaction, format_tag, watched_date').eq('tmdb_id', id).eq('media_type', type).maybeSingle(),
         ])
         if (rid !== reqId.current) return
         setDetails(d)

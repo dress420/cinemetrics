@@ -127,3 +127,12 @@
   border: 1px dashed var(--border2);
   color: var(--text3); font-size: 13px;
 }
+.mob-more-signout {
+  margin-top: 10px; width: 100%; min-width: 0;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px; border-radius: 14px;
+  border: 1px solid rgba(224,85,85,.22); background: rgba(224,85,85,.05);
+  color: #f08a8a; font-size: 13px;
+}
+.mob-more-signout-email { color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mob-more-signout-email::before { content: '· '; }

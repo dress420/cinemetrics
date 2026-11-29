@@ -19,7 +19,18 @@ import Streaming from './pages/Streaming'
 import ActorHeatmap from './pages/ActorHeatmap'
 import ImportExport from './pages/ImportExport'
 import ComingSoon from './pages/ComingSoon'
+import Login from './pages/Login'
+import { LogoMark } from './components/Logo'
+import { useSession } from './hooks/useSession'
 import { supabase } from './lib/supabase'
+
+// Login-Schranke: ohne Session gibt es nur die Anmeldeseite
+export default function App() {
+  const { session, recovery, endRecovery } = useSession()
+  if (session === undefined) return <div className="auth-splash"><LogoMark size={44} /></div>
+  if (!session || recovery) return <Login recovery={recovery} onRecovered={endRecovery} />
+  return <AppShell session={session} />
+}
 
 function getInitialMode() {
   try {
@@ -31,7 +42,7 @@ function getInitialMode() {
   return (w <= 640 || (isTouch && w <= 900)) ? 'mobile' : 'desktop'
 }
 
-export default function App() {
+function AppShell({ session }) {
   const [viewMode, setViewMode]         = useState(getInitialMode)
   const [showAdd, setShowAdd]           = useState(false)
   const [addPreselect, setAddPreselect] = useState(null)
@@ -88,6 +99,9 @@ export default function App() {
     try { localStorage.setItem('cinemetrics-viewmode', next) } catch {}
   }
 
+  const userEmail = session?.user?.email || ''
+  const signOut = () => supabase.auth.signOut()
+
   const handleAdded = () => setRefreshKey(k => k + 1)
   const openAdd = (preselect) => { setAddPreselect(preselect || null); setShowAdd(true) }
   const openSearch = () => setShowSearch(true)
@@ -102,6 +116,8 @@ export default function App() {
           onSearch={openSearch}
           onAdd={() => openAdd()}
           onToggleMode={toggleMode}
+          userEmail={userEmail}
+          onSignOut={signOut}
         />
       )}
       {isMobile && <MobileHeader onSearch={openSearch} onAdd={() => openAdd()} />}
@@ -128,7 +144,7 @@ export default function App() {
         </Routes>
       </main>
 
-      {isMobile && <MobileNav filmCount={filmCount} onToggleMode={toggleMode} onSearch={openSearch} />}
+      {isMobile && <MobileNav filmCount={filmCount} onToggleMode={toggleMode} onSearch={openSearch} userEmail={userEmail} onSignOut={signOut} />}
 
       {showSearch && (
         <QuickSearch onClose={() => setShowSearch(false)} onSelect={(film) => { setShowSearch(false); handleFilmClick(film) }} />
