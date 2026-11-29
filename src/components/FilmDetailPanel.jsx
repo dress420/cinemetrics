@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
-import { X, Check, Plus, ExternalLink, Play } from 'lucide-react'
+import { X, Check, Plus, ExternalLink, Play, Pencil } from 'lucide-react'
 import { getMovie, getTVShow, IMG_THUMB, IMG_BACKDROP } from '../lib/tmdb'
 import { supabase } from '../lib/supabase'
 import { useRatings } from '../hooks/useRatings'
 import RatingsBoard from './RatingsBoard'
 import './FilmDetailPanel.css'
 
+const STATUS_LABEL = { seen: 'Seen', watching: 'Watching', watchlist: 'Watchlist', dropped: 'Dropped', rewatch: 'Rewatch' }
+
 export default function FilmDetailPanel({ film, onClose, onAdd, onOpenFilm }) {
   const [details, setDetails] = useState(null)
-  const [inLib, setInLib] = useState(false)
+  const [libEntry, setLibEntry] = useState(null) // Eintrag aus deiner Library (oder null)
   const [loading, setLoading] = useState(true)
   const panelRef = useRef(null)
   const reqId = useRef(0)
@@ -21,18 +23,18 @@ export default function FilmDetailPanel({ film, onClose, onAdd, onOpenFilm }) {
     const rid = ++reqId.current
     setLoading(true)
     setDetails(null)
-    setInLib(false)
+    setLibEntry(null)
     panelRef.current?.scrollTo(0, 0)
 
     ;(async () => {
       try {
         const [d, lib] = await Promise.all([
           type === 'tv' ? getTVShow(id) : getMovie(id),
-          supabase.from('films').select('id').eq('tmdb_id', id).maybeSingle(),
+          supabase.from('films').select('id, status, user_rating, first_reaction, format_tag, watched_date').eq('tmdb_id', id).maybeSingle(),
         ])
         if (rid !== reqId.current) return
         setDetails(d)
-        setInLib(!!lib?.data)
+        setLibEntry(lib?.data || null)
         setLoading(false)
       } catch {
         if (rid === reqId.current) setLoading(false)
@@ -66,6 +68,22 @@ export default function FilmDetailPanel({ film, onClose, onAdd, onOpenFilm }) {
   const trailer = (details?.videos?.results || []).find(v => v.site === 'YouTube' && v.type === 'Trailer')
     || (details?.videos?.results || []).find(v => v.site === 'YouTube')
   const runtime = details?.runtime || details?.episode_run_time?.[0]
+
+  // Daten für das Hinzufügen/Bearbeiten-Fenster
+  const addPayload = {
+    ...film,
+    id,
+    tmdb_id: id, // AddFilmModal speichert über tmdb_id
+    title,
+    poster_path: posterPath,
+    backdrop_path: backdrop,
+    overview: details?.overview,
+    release_year: year ? parseInt(year) : null,
+    genres,
+    runtime,
+    vote_average: details?.vote_average,
+    media_type: type,
+  }
 
   const omdbNote =
     omdb?.error === 'invalid-key' ? 'IMDb, Rotten Tomatoes & Metacritic unavailable — the OMDb API key is invalid.'
@@ -186,23 +204,19 @@ export default function FilmDetailPanel({ film, onClose, onAdd, onOpenFilm }) {
           )}
 
           <div className="fdp-actions">
-            {inLib ? (
-              <div className="fdp-in-lib"><Check size={16} /> In your library</div>
+            {libEntry ? (
+              // Schon in der Library → Status zeigen und bearbeiten (Status, Rating, Entfernen)
+              <div className="fdp-lib-row">
+                <div className="fdp-in-lib">
+                  <Check size={16} /> In your library
+                  {STATUS_LABEL[libEntry.status] && <span className="fdp-lib-status">· {STATUS_LABEL[libEntry.status]}{libEntry.user_rating ? ` · ${libEntry.user_rating}/10` : ''}</span>}
+                </div>
+                <button className="btn-secondary fdp-edit-btn" onClick={() => onAdd && onAdd({ ...addPayload, existing: libEntry })}>
+                  <Pencil size={15} /> Edit
+                </button>
+              </div>
             ) : (
-              <button className="btn-primary fdp-add-btn" onClick={() => onAdd && onAdd({
-                ...film,
-                id,
-                tmdb_id: id, // AddFilmModal speichert über tmdb_id — fehlte vorher
-                title,
-                poster_path: posterPath,
-                backdrop_path: backdrop,
-                overview: details?.overview,
-                release_year: year ? parseInt(year) : null,
-                genres,
-                runtime,
-                vote_average: details?.vote_average,
-                media_type: type,
-              })}>
+              <button className="btn-primary fdp-add-btn" onClick={() => onAdd && onAdd(addPayload)}>
                 <Plus size={17} strokeWidth={2.5} /> Add to library
               </button>
             )}

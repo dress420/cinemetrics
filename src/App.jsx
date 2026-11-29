@@ -110,8 +110,8 @@ export default function App() {
         <Routes>
           <Route path="/"                element={<Dashboard key={refreshKey} onAddFilm={() => openAdd()} onSearch={openSearch} onFilmClick={handleFilmClick} isMobile={isMobile} />} />
           <Route path="/library"         element={<Library   key={refreshKey} onAddFilm={() => openAdd()} refreshKey={refreshKey} />} />
-          <Route path="/watchlist"       element={<Watchlist onAddFilm={() => openAdd()} />} />
-          <Route path="/watching"        element={<Watching  onAddFilm={() => openAdd()} />} />
+          <Route path="/watchlist"       element={<Watchlist key={refreshKey} onAddFilm={() => openAdd()} />} />
+          <Route path="/watching"        element={<Watching  key={refreshKey} onAddFilm={() => openAdd()} />} />
           <Route path="/recommendations" element={<Recommendations />} />
           <Route path="/gems"            element={<HiddenGems />} />
           <Route path="/nl-search"       element={<NLSearch />} />

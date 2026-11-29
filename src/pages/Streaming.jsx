@@ -56,7 +56,7 @@ export default function StreamingFilter() {
             const r = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${TMDB_KEY}&query=${encodeURIComponent(t.title)}&year=${t.year}`)
             const d = await r.json()
             const m = (d.results || [])[0]
-            return { id: m?.id || t.id, tmdb_id: m?.id, title: t.title, year: t.year, poster_path: m?.poster_path, backdrop_path: m?.backdrop_path, vote_average: m?.vote_average, overview: m?.overview, media_type: 'movie' }
+            return { id: m?.id || t.id, tmdb_id: m?.id, title: t.title, release_year: t.year, poster_path: m?.poster_path, backdrop_path: m?.backdrop_path, vote_average: m?.vote_average, overview: m?.overview, media_type: 'movie' }
           } catch { return { id: t.id, title: t.title, release_year: t.year, poster_path: null, media_type: 'movie' } }
         }))
         enriched.push(...results)

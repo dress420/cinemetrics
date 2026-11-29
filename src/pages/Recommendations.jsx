@@ -3,13 +3,8 @@ import { ThumbsUp } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { discoverMovies } from '../lib/tmdb'
 import MiniCard from '../components/MiniCard'
+import { genreName, movieGenreId } from '../lib/genres'
 import './Recommendations.css'
-
-const GENRE_IDS = {
-  'Action': 28, 'Adventure': 12, 'Animation': 16, 'Comedy': 35, 'Crime': 80,
-  'Documentary': 99, 'Drama': 18, 'Fantasy': 14, 'Horror': 27, 'Mystery': 9648,
-  'Romance': 10749, 'Science Fiction': 878, 'Thriller': 53, 'War': 10752
-}
 
 export default function Recommendations() {
   const [films, setFilms] = useState([])
@@ -26,9 +21,9 @@ export default function Recommendations() {
     if (myFilms.length === 0) { setLoading(false); return }
 
     const genreCount = {}
-    myFilms.forEach(f => (f.genres || []).forEach(g => { genreCount[g] = (genreCount[g] || 0) + 1 }))
+    myFilms.forEach(f => new Set((f.genres || []).map(genreName)).forEach(g => { genreCount[g] = (genreCount[g] || 0) + 1 }))
     const topGenres = Object.entries(genreCount).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([g]) => g)
-    const topGenreId = GENRE_IDS[topGenres[0]]
+    const topGenreId = topGenres.map(movieGenreId).find(Boolean)
     const myTmdbIds = new Set(myFilms.map(f => f.tmdb_id))
     const rated = myFilms.filter(f => f.user_rating)
     const avgRating = rated.length ? rated.reduce((s, f) => s + f.user_rating, 0) / rated.length : 7
@@ -50,7 +45,7 @@ export default function Recommendations() {
         <div className="page-sub">{reason || 'Analyzing your taste...'}</div>
       </div>
       {loading ? <div className="recs-loading">Analyzing your taste…</div>
-        : films.length === 0 ? <div className="empty-state"><div className="empty-state-icon"><ThumbsUp size={24} strokeWidth={1.6} /></div><div className="empty-state-title">Not enough data yet</div><div className="empty-state-sub">Add at least 5 films to get recommendations</div></div>
+        : films.length === 0 ? <div className="empty-state"><div className="empty-state-icon"><ThumbsUp size={24} strokeWidth={1.6} /></div><div className="empty-state-title">Not enough data yet</div><div className="empty-state-sub">Add a few films you've seen to get recommendations</div></div>
         : <div className="mc-grid">{recs.map(f => <MiniCard key={f.id} film={f} />)}</div>
       }
     </div>

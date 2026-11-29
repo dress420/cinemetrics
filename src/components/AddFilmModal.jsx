@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, Plus } from 'lucide-react'
+import { X, Plus, Check, Trash2 } from 'lucide-react'
 import { searchMulti, getMovie, getTVShow, IMG_THUMB } from '../lib/tmdb'
 import { supabase } from '../lib/supabase'
 import './AddFilmModal.css'
@@ -43,14 +43,17 @@ function ScoreComparison({ userRating, tmdbScore }) {
 export default function AddFilmModal({ onClose, onAdded, preselect }) {
   const [query,    setQuery]    = useState(preselect ? (preselect.title || preselect.name) : '')
   const [results,  setResults]  = useState([])
+  // Bearbeiten: Detail-Panel übergibt den vorhandenen Library-Eintrag als preselect.existing
+  const existing = preselect?.existing || null
   const [selected, setSelected] = useState(preselect || null)
-  const [status,   setStatus]   = useState('seen')
-  const [rating,   setRating]   = useState('')
-  const [reaction, setReaction] = useState('')
-  const [format,   setFormat]   = useState('')
+  const [status,   setStatus]   = useState(existing?.status || 'seen')
+  const [rating,   setRating]   = useState(existing?.user_rating != null ? String(existing.user_rating) : '')
+  const [reaction, setReaction] = useState(existing?.first_reaction || '')
+  const [format,   setFormat]   = useState(existing?.format_tag || '')
   const [loading,  setLoading]  = useState(false)
   const [saving,   setSaving]   = useState(false)
   const [error,    setError]    = useState('')
+  const [confirmRemove, setConfirmRemove] = useState(false)
 
   const handleSearch = async (e) => {
     const q = e.target.value
@@ -102,8 +105,21 @@ export default function AddFilmModal({ onClose, onAdded, preselect }) {
       user_rating:   rating ? parseFloat(rating) : null,
       first_reaction:reaction || null,
       format_tag:    format || null,
-      watched_date:  status === 'seen' ? new Date().toISOString() : null,
+      // Beim Bearbeiten das ursprüngliche Datum behalten, statt es auf „heute“ zu setzen
+      watched_date:  status === 'seen'
+        ? (existing?.status === 'seen' && existing.watched_date ? existing.watched_date : new Date().toISOString())
+        : null,
     }, { onConflict: 'tmdb_id' })
+    setSaving(false)
+    if (err) { setError(err.message); return }
+    onAdded && onAdded()
+    onClose()
+  }
+
+  const handleRemove = async () => {
+    if (!confirmRemove) { setConfirmRemove(true); return }
+    setSaving(true); setError('')
+    const { error: err } = await supabase.from('films').delete().eq('tmdb_id', selected.tmdb_id)
     setSaving(false)
     if (err) { setError(err.message); return }
     onAdded && onAdded()
@@ -114,7 +130,7 @@ export default function AddFilmModal({ onClose, onAdded, preselect }) {
     <div className="overlay" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="modal">
         <div className="modal-header">
-          <div className="badge">ADD FILM / SERIES</div>
+          <div className="badge">{existing ? 'EDIT ENTRY' : 'ADD FILM / SERIES'}</div>
           <button className="modal-close" onClick={onClose} aria-label="Close"><X size={16} /></button>
         </div>
 
@@ -198,8 +214,15 @@ export default function AddFilmModal({ onClose, onAdded, preselect }) {
 
             {error && <div style={{ color: 'var(--red)', fontSize: 12, marginTop: 10, fontFamily: 'var(--mono)' }}>{error}</div>}
             <button className="btn-primary save-btn" onClick={handleSave} disabled={saving}>
-              {saving ? 'Saving…' : <><Plus size={17} strokeWidth={2.5} /> Add to CineMetrics</>}
+              {saving ? 'Saving…'
+                : existing ? <><Check size={17} strokeWidth={2.5} /> Save changes</>
+                : <><Plus size={17} strokeWidth={2.5} /> Add to CineMetrics</>}
             </button>
+            {existing && (
+              <button className={`remove-btn${confirmRemove ? ' confirm' : ''}`} onClick={handleRemove} disabled={saving}>
+                <Trash2 size={15} /> {confirmRemove ? 'Tap again to remove' : 'Remove from library'}
+              </button>
+            )}
           </div>
         )}
       </div>
