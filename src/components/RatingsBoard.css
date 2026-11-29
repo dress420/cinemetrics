@@ -39,7 +39,7 @@
   display: flex; align-items: center; gap: 16px;
   padding: 16px;
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(77,159,214,.08), rgba(255,255,255,.015));
+  background: linear-gradient(135deg, rgba(var(--accent-rgb),.08), rgba(255,255,255,.015));
   border: 1px solid var(--border2);
 }
 .rb-ring { position: relative; width: 76px; height: 76px; flex-shrink: 0; }
@@ -105,7 +105,7 @@
   display: inline-flex; align-items: center; gap: 7px;
   height: 30px; padding: 0 10px 0 5px;
   border-radius: 9px;
-  background: rgba(8,10,13,.72);
+  background: rgba(var(--bg-rgb),.72);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255,255,255,.1);
@@ -113,9 +113,9 @@
   font-variant-numeric: tabular-nums;
 }
 .rb-chip b { font-weight: 700; letter-spacing: -.01em; }
-.rb-chip-total { padding: 0 10px; gap: 5px; background: color-mix(in srgb, var(--tone) 18%, rgba(8,10,13,.8)); border-color: color-mix(in srgb, var(--tone) 45%, transparent); }
+.rb-chip-total { padding: 0 10px; gap: 5px; background: color-mix(in srgb, var(--tone) 18%, rgba(var(--bg-rgb),.8)); border-color: color-mix(in srgb, var(--tone) 45%, transparent); }
 .rb-chip-total b { color: var(--tone); font-size: 14px; }
-.rb-chip-total small { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: rgba(232,240,248,.6); }
+.rb-chip-total small { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: rgba(var(--text-rgb),.6); }
 .rb-chip-skel { width: 26px; height: 12px; }
 
 .mobile-mode .rb-row { grid-template-columns: auto minmax(0, 1fr) 46px 62px; gap: 10px; padding: 11px 12px; }

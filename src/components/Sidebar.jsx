@@ -1,29 +1,30 @@
 import { useState, useEffect } from 'react'
 import { NavLink } from 'react-router-dom'
-import { Search, Plus, Smartphone, LogOut, LogIn } from 'lucide-react'
+import { Search, Plus, Smartphone, LogOut, LogIn, Palette } from 'lucide-react'
 import { NAV_GROUPS } from '../lib/nav'
 import { LogoMark } from './Logo'
+import ThemePicker from './ThemePicker'
 import './Sidebar.css'
 
 // Schmale Icon-Leiste (Ember-Layout). Labels erscheinen als Tooltip beim Hovern.
 export default function Sidebar({ filmCount, onSearch, onAdd, onToggleMode, userEmail, onSignOut, onSignIn }) {
   const [tip, setTip] = useState(null)
-  const [menu, setMenu] = useState(null) // Position des Account-Menüs (fixed, damit die Leiste es nicht abschneidet)
+  const [menu, setMenu] = useState(null) // { type: 'account' | 'theme', left, bottom } — fixed, damit die Leiste es nicht abschneidet
 
-  // Account-Menü bei Klick daneben oder Escape schließen
+  // Menü bei Klick daneben oder Escape schließen
   useEffect(() => {
     if (!menu) return
-    const close = (e) => { if (e.type === 'keydown' ? e.key === 'Escape' : !e.target.closest('.rail-menu, .rail-avatar')) setMenu(null) }
+    const close = (e) => { if (e.type === 'keydown' ? e.key === 'Escape' : !e.target.closest('.rail-menu, [data-rail-menu]')) setMenu(null) }
     document.addEventListener('mousedown', close)
     document.addEventListener('keydown', close)
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', close) }
   }, [menu])
 
-  const toggleMenu = (e) => {
-    if (menu) { setMenu(null); return }
+  const toggleMenu = (type) => (e) => {
+    if (menu?.type === type) { setMenu(null); return }
     const r = e.currentTarget.getBoundingClientRect()
     setTip(null)
-    setMenu({ left: r.right + 12, bottom: window.innerHeight - r.bottom })
+    setMenu({ type, left: r.right + 12, bottom: window.innerHeight - r.bottom })
   }
 
   const showTip = (label) => (e) => {
@@ -75,6 +76,9 @@ export default function Sidebar({ filmCount, onSearch, onAdd, onToggleMode, user
       </nav>
 
       <div className="rail-footer">
+        <button className={`rail-item${menu?.type === 'theme' ? ' active' : ''}`} data-rail-menu onClick={toggleMenu('theme')} aria-expanded={menu?.type === 'theme'} {...(menu ? { 'aria-label': 'Appearance' } : tipProps('Appearance'))}>
+          <Palette size={18} strokeWidth={1.75} />
+        </button>
         <button className="rail-item" onClick={onToggleMode} {...tipProps('Mobile view')}>
           <Smartphone size={18} strokeWidth={1.75} />
         </button>
@@ -83,13 +87,20 @@ export default function Sidebar({ filmCount, onSearch, onAdd, onToggleMode, user
             <LogIn size={18} strokeWidth={1.75} />
           </button>
         ) : (
-        <button className="rail-avatar" onClick={toggleMenu} aria-expanded={!!menu} {...(menu ? { 'aria-label': 'Account' } : tipProps(userEmail || 'Account'))}>
+        <button className="rail-avatar" data-rail-menu onClick={toggleMenu('account')} aria-expanded={menu?.type === 'account'} {...(menu ? { 'aria-label': 'Account' } : tipProps(userEmail || 'Account'))}>
           {userEmail.charAt(0).toUpperCase()}
         </button>
         )}
       </div>
 
-      {menu && (
+      {menu?.type === 'theme' && (
+        <div className="rail-menu rail-menu-theme" style={{ left: menu.left, bottom: menu.bottom }}>
+          <div className="rail-menu-label">Appearance</div>
+          <div className="rail-menu-body"><ThemePicker /></div>
+        </div>
+      )}
+
+      {menu?.type === 'account' && (
         <div className="rail-menu" style={{ left: menu.left, bottom: menu.bottom }} role="menu">
           <div className="rail-menu-label">Signed in as</div>
           <div className="rail-menu-email">{userEmail}</div>

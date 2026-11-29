@@ -58,7 +58,7 @@ export default function Library({ onAddFilm, refreshKey }) {
       <div className="lib-topbar">
         <div>
           <div className="page-title">My Library</div>
-          <div className="page-sub">{films.length} titles logged</div>
+          <div className="page-sub">{films.length} {films.length === 1 ? 'title' : 'titles'} logged</div>
         </div>
         <button className="btn-primary" onClick={onAddFilm}><Plus size={16} strokeWidth={2.5} /> Add film</button>
       </div>

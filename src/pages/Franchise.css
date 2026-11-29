@@ -29,12 +29,12 @@
   transition: border-color .15s; position: relative;
 }
 .fr-film:hover { border-color: var(--border2); }
-.fr-film.seen { border-color: rgba(77,159,214,.15); background: rgba(77,159,214,.03); }
+.fr-film.seen { border-color: rgba(var(--accent-rgb),.15); background: rgba(var(--accent-rgb),.03); }
 .fr-film-num { font-size: 13px; color: var(--text4); width: 28px; flex-shrink: 0; text-align: right; }
 .fr-film-poster { width: 44px; height: 64px; border-radius: 6px; overflow: hidden; flex-shrink: 0; position: relative; }
 .fr-film-poster img { width: 100%; height: 100%; object-fit: cover; }
 .fr-film-no-poster { width: 100%; height: 100%; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--text4); }
-.fr-seen-badge { position: absolute; inset: 0; background: rgba(77,159,214,.7); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: 700; }
+.fr-seen-badge { position: absolute; inset: 0; background: rgba(var(--accent-rgb),.7); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: 700; }
 .fr-film-info { flex: 1; min-width: 0; }
 .fr-film-title { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fr-film-year { font-size: 11px; color: var(--text4); margin-top: 2px; }
@@ -50,5 +50,5 @@
 .fr-status {
   flex-shrink: 0; padding: 4px 9px; border-radius: 999px;
   font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--accent); background: rgba(77,159,214,.1); border: 1px solid rgba(77,159,214,.25);
+  color: var(--accent); background: rgba(var(--accent-rgb),.1); border: 1px solid rgba(var(--accent-rgb),.25);
 }

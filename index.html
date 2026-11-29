@@ -19,7 +19,16 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <style>html, body { background: #080a0d; }</style>
+    <style>html, body { background: #080a0d; } html[data-theme="mono"], html[data-theme="mono"] body { background: #000; }</style>
+    <script>
+      // Gespeichertes Theme vor dem ersten Rendern setzen (kein Aufblitzen)
+      try {
+        if (localStorage.getItem('cinemetrics-theme') === 'mono') {
+          document.documentElement.setAttribute('data-theme', 'mono')
+          var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', '#000000')
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

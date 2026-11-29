@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { House, Library, Bookmark, Search, Ellipsis, X, Monitor, LogOut, LogIn } from 'lucide-react'
 import { NAV_GROUPS } from '../lib/nav'
 import Logo from './Logo'
+import ThemePicker from './ThemePicker'
 import './MobileNav.css'
 
 const TABS = [
@@ -56,6 +57,10 @@ export default function MobileNav({ filmCount, onToggleMode, onSearch, userEmail
                   </div>
                 )
               })}
+              <div className="mob-more-group">
+                <div className="mob-more-section">Appearance</div>
+                <ThemePicker />
+              </div>
               <button className="mob-more-mode" onClick={onToggleMode}>
                 <Monitor size={16} strokeWidth={1.75} />
                 Switch to desktop view
