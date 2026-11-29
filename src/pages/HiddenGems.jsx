@@ -14,7 +14,8 @@ export default function HiddenGems() {
     const { data } = await supabase.from('films').select('*')
     if (!data) { setLoading(false); return }
     const scored = data
-      .filter(f => f.vote_average && f.user_rating)
+      // Nur Filme, die du wirklich besser bewertet hast als die Masse
+      .filter(f => f.vote_average && f.user_rating && f.user_rating > f.vote_average)
       .map(f => ({
         ...f,
         gemScore: Math.round(((f.user_rating - f.vote_average) * 10) + (10 - f.vote_average) * 3)

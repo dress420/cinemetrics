@@ -1,23 +1,26 @@
 import { useState, useEffect } from 'react'
 import { Check, Star, Plus, Layers } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { supabase, FILM_CONFLICT } from '../lib/supabase'
 import { IMG_THUMB } from '../lib/tmdb'
 import './Franchise.css'
 
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY
 
-export default function Franchise() {
+// canEdit: eingeloggt → Fortschritt aus deiner Library + Filme zur Watchlist hinzufügen
+export default function Franchise({ canEdit = false, onRequireLogin }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [collection, setCollection] = useState(null)
-  const [myTmdbIds, setMyTmdbIds] = useState(new Set())
+  // tmdb_id → Status in deiner Library (nur Filme; Collections enthalten keine Serien)
+  const [myStatus, setMyStatus] = useState({})
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    supabase.from('films').select('tmdb_id').then(({ data }) => {
-      setMyTmdbIds(new Set((data || []).map(f => f.tmdb_id)))
+    if (!canEdit) { setMyStatus({}); return }
+    supabase.from('films').select('tmdb_id, status, media_type').then(({ data }) => {
+      setMyStatus(Object.fromEntries((data || []).filter(f => f.media_type !== 'tv').map(f => [f.tmdb_id, f.status])))
     })
-  }, [])
+  }, [canEdit])
 
   const search = async (e) => {
     const q = e.target.value
@@ -45,12 +48,14 @@ export default function Franchise() {
     setLoading(false)
   }
 
-  const seen = collection ? collection.parts.filter(p => myTmdbIds.has(p.id)).length : 0
+  // Nur „Seen“/„Rewatch“ zählt als gesehen — Watchlist-Einträge nicht
+  const isSeen = (filmId) => myStatus[filmId] === 'seen' || myStatus[filmId] === 'rewatch'
+  const seen = collection ? collection.parts.filter(p => isSeen(p.id)).length : 0
   const total = collection ? collection.parts.length : 0
   const pct = total ? Math.round((seen / total) * 100) : 0
 
   const addToWatchlist = async (film) => {
-    await supabase.from('films').upsert({
+    const { error } = await supabase.from('films').upsert({
       tmdb_id: film.id,
       title: film.title,
       poster_path: film.poster_path,
@@ -61,8 +66,8 @@ export default function Franchise() {
       vote_average: film.vote_average,
       media_type: 'movie',
       status: 'watchlist',
-    }, { onConflict: 'tmdb_id' })
-    setMyTmdbIds(prev => new Set([...prev, film.id]))
+    }, { onConflict: FILM_CONFLICT })
+    if (!error) setMyStatus(prev => ({ ...prev, [film.id]: 'watchlist' }))
   }
 
   return (
@@ -106,24 +111,27 @@ export default function Franchise() {
 
           <div className="fr-timeline">
             {collection.parts.map((p, i) => {
-              const isSeen = myTmdbIds.has(p.id)
+              const filmSeen = isSeen(p.id)
+              const status = myStatus[p.id]
               return (
-                <div key={p.id} className={`fr-film${isSeen ? ' seen' : ''}`}>
+                <div key={p.id} className={`fr-film${filmSeen ? ' seen' : ''}`}>
                   <div className="fr-film-num mono">#{i + 1}</div>
                   <div className="fr-film-poster">
                     {p.poster_path
                       ? <img src={`${IMG_THUMB}${p.poster_path}`} alt={p.title} />
                       : <div className="fr-film-no-poster">{p.title?.charAt(0)}</div>
                     }
-                    {isSeen && <div className="fr-seen-badge"><Check size={18} strokeWidth={2.5} /></div>}
+                    {filmSeen && <div className="fr-seen-badge"><Check size={18} strokeWidth={2.5} /></div>}
                   </div>
                   <div className="fr-film-info">
                     <div className="fr-film-title">{p.title}</div>
                     <div className="fr-film-year mono">{p.release_date?.split('-')[0] || '—'}</div>
                     {p.vote_average > 0 && <div className="fr-film-score mono"><Star size={11} fill="currentColor" strokeWidth={0} /> {p.vote_average.toFixed(1)}</div>}
                   </div>
-                  {!isSeen && (
-                    <button className="fr-add-btn" onClick={() => addToWatchlist(p)} title="Add to watchlist" aria-label="Add to watchlist"><Plus size={16} /></button>
+                  {/* Schon in der Library (Watchlist, Watching, Dropped) → Status zeigen statt überschreiben */}
+                  {!filmSeen && status && <div className="fr-status mono">{status}</div>}
+                  {!status && (
+                    <button className="fr-add-btn" onClick={() => canEdit ? addToWatchlist(p) : onRequireLogin?.('Sign in to save films')} title="Add to watchlist" aria-label="Add to watchlist"><Plus size={16} /></button>
                   )}
                 </div>
               )

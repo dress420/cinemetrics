@@ -1,7 +1,15 @@
 import { useState } from 'react'
 import { FileJson, FileSpreadsheet, Upload, FolderOpen } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { supabase, FILM_CONFLICT } from '../lib/supabase'
+import { genreNames } from '../lib/genres'
 import './ImportExport.css'
+
+// CSV-Zelle sicher machen: Kommas, Anführungszeichen und Zeilenumbrüche (z. B. in Reactions)
+const csvCell = (val) => {
+  if (val == null) return ''
+  const s = Array.isArray(val) ? val.join(', ') : String(val)
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
 
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY
 
@@ -23,12 +31,7 @@ export default function ImportExport() {
     if (!data || data.length === 0) return
     const headers = ['title', 'release_year', 'media_type', 'status', 'user_rating', 'genres', 'runtime', 'vote_average', 'format_tag', 'first_reaction', 'watched_date']
     const rows = data.map(f =>
-      headers.map(h => {
-        const val = f[h]
-        if (Array.isArray(val)) return `"${val.join(', ')}"`
-        if (typeof val === 'string' && val.includes(',')) return `"${val}"`
-        return val ?? ''
-      }).join(',')
+      headers.map(h => csvCell(h === 'genres' ? genreNames(f.genres) : f[h])).join(',')
     )
     const csv = [headers.join(','), ...rows].join('\n')
     const blob = new Blob([csv], { type: 'text/csv' })
@@ -90,13 +93,13 @@ export default function ImportExport() {
           backdrop_path: match.backdrop_path,
           overview: match.overview,
           release_year: match.release_date ? parseInt(match.release_date.split('-')[0]) : null,
-          genres: (match.genre_ids || []).map(String),
+          genres: genreNames(match.genre_ids),
           vote_average: match.vote_average,
           media_type: 'movie',
           status: 'seen',
           user_rating: entry.rating ? parseFloat(entry.rating) * 2 : null, // Letterboxd uses 0-5 scale
           watched_date: entry.date || null,
-        }, { onConflict: 'tmdb_id' })
+        }, { onConflict: FILM_CONFLICT })
 
         if (error) failed++
         else added++
@@ -126,7 +129,9 @@ export default function ImportExport() {
 
       for (let i = 0; i < films.length; i++) {
         setProgress({ current: i + 1, total: films.length, status: films[i].title || '' })
-        const { error } = await supabase.from('films').upsert(films[i], { onConflict: 'tmdb_id' })
+        // id/user_id aus dem Backup weglassen — der Eintrag gehört dem eingeloggten Account
+        const { id: _id, user_id: _uid, ...row } = films[i]
+        const { error } = await supabase.from('films').upsert({ ...row, media_type: row.media_type || 'movie' }, { onConflict: FILM_CONFLICT })
         if (error) failed++
         else added++
       }

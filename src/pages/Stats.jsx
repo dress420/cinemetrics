@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { genreName } from '../lib/genres'
 import './Stats.css'
 
 export default function Stats() {
@@ -18,18 +19,21 @@ export default function Stats() {
 
   const total = films.length
   const seen = films.filter(f => f.status === 'seen' || f.status === 'rewatch').length
-  const watchtime = Math.round(films.reduce((s, f) => s + (f.runtime || 100), 0) / 60)
+  // Nur wirklich gesehene Titel zählen — Watchlist/Dropped sind keine Watchtime
+  const watched = films.filter(f => f.status === 'seen' || f.status === 'rewatch')
+  const watchtime = Math.round(watched.reduce((s, f) => s + (f.runtime || 100), 0) / 60)
   const days = (watchtime / 24).toFixed(1)
   const rated = films.filter(f => f.user_rating)
   const avgRating = rated.length ? (rated.reduce((s, f) => s + f.user_rating, 0) / rated.length).toFixed(1) : '—'
 
   const genreCount = {}
-  films.forEach(f => (f.genres || []).forEach(g => { genreCount[g] = (genreCount[g] || 0) + 1 }))
+  films.forEach(f => new Set((f.genres || []).map(genreName)).forEach(g => { genreCount[g] = (genreCount[g] || 0) + 1 }))
   const topGenres = Object.entries(genreCount).sort((a, b) => b[1] - a[1]).slice(0, 8)
   const maxGenre = topGenres[0]?.[1] || 1
 
   const years = {}
-  films.forEach(f => { if (f.release_year) years[f.release_year] = (years[f.release_year] || 0) + 1 })
+  // Nach Jahrzehnt gruppieren (vorher waren es einzelne Jahre unter „Top Decades“)
+  films.forEach(f => { if (f.release_year) { const d = `${Math.floor(f.release_year / 10) * 10}s`; years[d] = (years[d] || 0) + 1 } })
   const topYears = Object.entries(years).sort((a, b) => b[1] - a[1]).slice(0, 5)
 
   const ratingDist = Array.from({ length: 10 }, (_, i) => ({
