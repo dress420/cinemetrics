@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cinemetrics-v4'; // v4: Mono-Icons — alter Cache wird verworfen
+const CACHE_NAME = 'cinemetrics-v5'; // v5: Offline-Antwort als Fehler (503) statt leerem Erfolg
 const OFFLINE_URL = '/offline.html';
 
 // Cache the shell on install
@@ -26,13 +26,14 @@ self.addEventListener('fetch', (e) => {
 
   const url = new URL(e.request.url);
 
-  // API calls: network-first, no cache fallback
+  // API calls: network-first, no cache fallback.
+  // Offline → 503, damit die App es als Fehler erkennt (ein leeres 200 wurde sonst tagelang als „keine Ratings“ gespeichert)
   if (url.hostname.includes('themoviedb.org') ||
       url.hostname.includes('supabase.co') ||
       url.hostname.includes('omdbapi.com') ||
       url.hostname.includes('watchmode.com') ||
       url.hostname.includes('anthropic.com')) {
-    e.respondWith(fetch(e.request).catch(() => new Response('{}', { headers: { 'Content-Type': 'application/json' } })));
+    e.respondWith(fetch(e.request).catch(() => new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } })));
     return;
   }
 
