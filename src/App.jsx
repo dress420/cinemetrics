@@ -13,10 +13,9 @@ import Watching from './pages/Watching'
 import Recommendations from './pages/Recommendations'
 import HiddenGems from './pages/HiddenGems'
 import Stats from './pages/Stats'
-import NLSearch from './pages/NLSearch'
 import Franchise from './pages/Franchise'
 import Streaming from './pages/Streaming'
-import ActorHeatmap from './pages/ActorHeatmap'
+import CriticsVsAudience from './pages/CriticsVsAudience'
 import ImportExport from './pages/ImportExport'
 import ComingSoon from './pages/ComingSoon'
 import Login from './pages/Login'
@@ -152,14 +151,13 @@ export default function App() {
           <Route path="/watching"        element={gate('Watching', <Watching  key={refreshKey} onAddFilm={() => openAdd()} />)} />
           <Route path="/recommendations" element={gate('For You', <Recommendations />)} />
           <Route path="/gems"            element={gate('Hidden Gems', <HiddenGems />)} />
-          <Route path="/nl-search"       element={<NLSearch />} />
+          <Route path="/critics"         element={<CriticsVsAudience />} />
           <Route path="/stats"           element={gate('Stats & Wrapped', <Stats />)} />
-          <Route path="/heatmap"         element={gate('Actor Heatmap', <ActorHeatmap />)} />
           <Route path="/franchise"       element={<Franchise canEdit={!!session} onRequireLogin={requireLogin} />} />
           <Route path="/streaming"       element={<Streaming />} />
           <Route path="/import"          element={gate('Import / Export', <ImportExport />)} />
           {/* entfernte Seiten → Startseite (z. B. alte Lesezeichen) */}
-          {['/vibes', '/tonights-pick', '/time-budget', '/dna', '/watchparty', '/mood', '/rabbit-hole', '/two-player'].map(p => (
+          {['/vibes', '/tonights-pick', '/time-budget', '/dna', '/watchparty', '/mood', '/rabbit-hole', '/two-player', '/nl-search', '/heatmap'].map(p => (
             <Route key={p} path={p} element={<Navigate to="/" replace />} />
           ))}
           <Route path="*"                element={<ComingSoon title="Page not found" />} />

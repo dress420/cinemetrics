@@ -1,6 +1,6 @@
 import {
-  House, Library, Bookmark, Clock, Sparkles,
-  ThumbsUp, Gem, Tv, ChartColumn, LayoutGrid, Layers,
+  House, Library, Bookmark, Clock, Scale,
+  ThumbsUp, Gem, Tv, ChartColumn, Layers,
   ArrowLeftRight,
 } from 'lucide-react'
 
@@ -18,7 +18,7 @@ export const NAV_GROUPS = [
   {
     section: 'Discover',
     items: [
-      { to: '/nl-search',       label: 'AI Search',       icon: Sparkles },
+      { to: '/critics',         label: 'Critics vs. Audience', icon: Scale },
       { to: '/recommendations', label: 'For You',         icon: ThumbsUp },
       { to: '/gems',            label: 'Hidden Gems',     icon: Gem },
       { to: '/streaming',       label: 'Streaming',       icon: Tv },
@@ -28,7 +28,6 @@ export const NAV_GROUPS = [
     section: 'Analytics',
     items: [
       { to: '/stats',   label: 'Stats & Wrapped', icon: ChartColumn },
-      { to: '/heatmap', label: 'Actor Heatmap',   icon: LayoutGrid },
     ],
   },
   {

@@ -83,6 +83,7 @@ export async function getImdbId(tmdbId, type = 'movie') {
   if (hit !== undefined) return hit
   try {
     const res = await fetch(`https://api.themoviedb.org/3/${type === 'tv' ? 'tv' : 'movie'}/${tmdbId}/external_ids?api_key=${TMDB_KEY}`)
+    if (!res.ok) return null // Fehler nicht für 30 Tage merken
     const d = await res.json()
     const id = d.imdb_id || null
     cache.set(key, id, 30)
